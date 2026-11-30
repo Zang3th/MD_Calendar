@@ -84,8 +84,8 @@ window.MDCalendar = window.MDCalendar || /** @type {MDCalendarNamespace} */ ({})
     }
     trimTrailingBlanks(note);
     const single = (/** @type {string} */ name) => values[name]?.length === 1 ? values[name][0] : null;
-    const location = values.Location ? single("Location") : "";
-    if (location === null) return null;
+    const place = values.Location ? single("Location") : "";
+    if (place === null) return null;
     const sync = values.Sync ? single("Sync") : "";
     if (sync === null || (sync && !syncPattern.test(sync))) return null;
     const synced = sync ? { sync } : {};
@@ -95,7 +95,7 @@ window.MDCalendar = window.MDCalendar || /** @type {MDCalendarNamespace} */ ({})
       const end = dayKey(single("End") || "");
       if (!start || !end || end < start) return null;
       warnings.push(...itemWarnings);
-      return { title, tag, start, end, location, note, extra, ...synced };
+      return { title, tag, start, end, location: place, note, extra, ...synced };
     }
 
     const id = values.Id ? single("Id") : "";
@@ -111,7 +111,7 @@ window.MDCalendar = window.MDCalendar || /** @type {MDCalendarNamespace} */ ({})
       id, title, tag, start,
       startTime: startMatch[2] ? `${startMatch[2]}:${startMatch[3]}` : "",
       endTime: startMatch[4] ? `${startMatch[4]}:${startMatch[5]}` : "",
-      rule, except, done, location, note, extra, ...synced
+      rule, except, done, location: place, note, extra, ...synced
     };
   }
 
