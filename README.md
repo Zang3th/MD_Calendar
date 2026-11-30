@@ -18,7 +18,8 @@ Plan your days while keeping your data open, portable, and human-readable.
 - Undo and redo across everything with calendar-wide fuzzy search.
 - ICS import of a calendar history or a single invitation.
 - External-change detection, reload or overwrite resolution, and retryable saves.
-- Fully local and offline, with no cloud services, installation, or web server.
+- Fully local, with no installation or web server.
+- Optional, explicit synchronization with one dedicated Google calendar.
 
 <table>
   <tr>
@@ -41,6 +42,10 @@ From a clone of the repository, run `npm ci` and `npm run build` once; this bund
 
 Then open `MD_Calendar.html` in a Chromium-based browser with support for the File System Access API. Choose “New calendar” for a new or existing folder of Markdown files, or “Open folder” for a folder that is already set up.
 
+### Synchronization with Google (optional)
+
+The calendar works without it. To synchronize with Google, set up a dedicated Google calendar and a service account once as described in [One-time setup in Google Cloud](https://github.com/Zang3th/MD_Calendar/blob/master/docs/Architecture.md#one-time-setup-in-google-cloud), then pick the key file and the calendar ID in the sync dialog.
+
 ### Markdown Example
 
 Examples of every file are stored locally in [`data/parsing/`](https://github.com/Zang3th/MD_Calendar/tree/master/data/parsing); they also serve as the golden files for parsing.
@@ -61,7 +66,8 @@ Examples of every file are stored locally in [`data/parsing/`](https://github.co
 | `Contacts.md` | Contacts with birthdays | yes |
 | `Holidays.md` | Public holidays and school vacations, generated outside the app | no |
 | `Config.md` | Tags with colors and icons, maintained by hand | no |
-| `MD_Calendar.json` | Technical data: format version, devices, hashes of saved files; marks the folder as a calendar folder | yes |
+| `MD_Calendar.json` | Technical data: format version, devices, hashes, sync. state, ... | yes |
+| `MD_Calendar.key.json` | Key of the optional Google service account | only in setup |
 
 The calendar document base structure is:
 
@@ -83,10 +89,11 @@ Supported metadata:
 - `#Except` and `#Done` list skipped and finished occurrences of a recurring entry.
 - `#Location` and `#Note` add details to multi-day and recurring entries.
 - A trailing `#Tag` on an entry line or heading assigns one of the tags from `Config.md`.
+- `{sync=<id>}` at the end of an entry line and `#Sync` on multi-day and recurring entries link a synchronized item to its Google event.
 
 ## Technical implementation
 
-MD_Calendar uses a layered architecture built around Markdown as the data source. Pure domain operations manage entries, recurrence, the backlog and contacts independently of the DOM, the I/O layer handles parsing, ICS and vCard conversion and local file access, and the UI layer renders state and delegates persistent changes back to the domain. `app.js` connects these layers and coordinates the application lifecycle, keeping business rules, persistence, and presentation independently testable.
+MD_Calendar uses a layered architecture built around Markdown as the data source. Pure domain operations manage entries, recurrence, the backlog, contacts and the comparison and plan of the synchronization independently of the DOM, the I/O layer handles parsing, ICS and vCard conversion, local file access and the Google Calendar client, and the UI layer renders state and delegates persistent changes back to the domain. `app.js` connects these layers and coordinates the application lifecycle, keeping business rules, persistence, and presentation independently testable.
 
 Undo and redo, saving, file conflicts, notifications and the build come from the shared application core [MD_Libs](https://github.com/Zang3th/MD_Libs).
 
@@ -98,8 +105,9 @@ MD_Calendar/
 │   └── parsing/             # Golden files that define the data format
 ├── docs/                    # Product, domain, architecture and UI specification
 ├── domain/                  # Pure business rules and state transitions
-├── io/                      # Markdown, ICS, vCard and local file access
+├── io/                      # Markdown, ICS, vCard, local file access and Google client
 ├── res/
+│   ├── header-icons/        # Standalone SVG files of the header icons
 │   ├── icons/               # Standalone SVG files of the UI icons
 │   ├── logo/                # Application logo and web icon set
 │   ├── screenshots/         # README screenshots
@@ -146,7 +154,8 @@ The verification pipeline builds the bundle and runs strict TypeScript checking 
     </tr>
   </thead>
   <tbody>
-    <tr><td>master</td><td>28.11.2026</td><td>704</td><td>981</td><td>7,540</td><td>138</td><td>See <a href="https://github.com/Zang3th/MD_Calendar/blob/master/docs/Roadmap.md">roadmap</a></td></tr>
+    <tr><td>master</td><td>30.11.2026</td><td>704</td><td>981</td><td>7,540</td><td>138</td><td>See <a href="https://github.com/Zang3th/MD_Calendar/blob/master/docs/Roadmap.md">roadmap</a></td></tr>
+    <tr><td>v0.9.0</td><td>28.11.2026</td><td>704</td><td>981</td><td>7,540</td><td>138</td><td>Google synchronization (optional)</td></tr>
     <tr><td>v0.8.0</td><td>26.11.2026</td><td>643</td><td>834</td><td>6,014</td><td>101</td><td>Focus mode, better controls and highlighting</td></tr>
     <tr><td>v0.7.0</td><td>19.11.2026</td><td>591</td><td>805</td><td>5,472</td><td>86</td><td>Reworked entry dialog, contacts and start page</td></tr>
     <tr><td>v0.6.0</td><td>16.11.2026</td><td>517</td><td>606</td><td>4,070</td><td>59</td><td>Project baseline with MD_Libs as application core</td></tr>
