@@ -22,7 +22,7 @@ Rotating the screen switches to the default view of the new orientation. The bac
 
 ## Day header
 
-- Weekday and date. Today: weekday in the accent color, a “Today” pill in the accent color next to the date and an accent-tinted day card with an accent outline and glow, so that today stands out wherever it is in the week. In the month view the date of today sits on an accent pill.
+- Weekday and date. Today: weekday in the accent color, a “Today” pill in the accent color next to the date and an accent-tinted day card with an accent outline and glow, so that today stands out wherever it is in the week. In the month view the date of today sits centered in an accent circle, as far from the top as from the left edge of the cell.
 - **Badges** start at the top right of the day card, by priority: anniversaries (heart, `--heart`), then birthdays (gift, `--warm`), then holidays (calendar with a star, `--accent-2`), then days off (clock, `--dayoff`). A day off is an entry with the tag “DayOff” (see [Domain](../Domain.md#tags)); it shows no tile, only one day-off badge per day.
   - **Written out** (week, while they fit: 2 badges in the landscape week, 5 in the portrait week, and only while no name would be cut; a day whose written-out badge would cut a name shows the compact badges): an anniversary or birthday shows the icon, the name and the age or number of years; several of one kind share one badge with the icon and their count; a holiday shows its name; a day off shows the clock and “Day off”. Badges stack downwards.
   - **Compact** (month, and the week when the written-out badges do not fit): one icon badge per kind in a row, with the count when there are several; a day off shows the clock only.
@@ -74,7 +74,7 @@ A double-click on a day header of the week view (landscape or portrait) shows th
 
 - Grid of week rows, Monday to Sunday. Days outside the month are faded once as a whole (their entries are not dimmed again), with the date in `--text`.
 - A slim column (20px) on the left shows the ISO week number of each row, without a column heading. The current week's number is highlighted in the accent color.
-- Each cell: date (the first of a month shows the month name), compact badges (see [Day header](#day-header)), compact entry list.
+- Each cell: date (the first of a month is followed by its month name in small, muted capitals), compact badges (see [Day header](#day-header)), compact entry list.
 - Visible entries per cell: as many as the cell's height leaves room for next to its bar lanes. When not all fit, the remaining ones collapse into a “+N” chip at the right end of the last entry row, as high as an entry; that entry ends before the chip and shortens its title, so the chip never costs a row.
 - Clicking “+N” enlarges the cell in place, at its width, until all its entries show: it lies over the cells below it, or, when they lack the room, aligned to the bottom of the month and over the cells above it; then it covers the bars of its own row. A cell taller than the month scrolls. The chip, still at the end of the last entry row, then shows a centered dash and shrinks the cell back, as do Escape, a click elsewhere in the month and a change of month. At most one cell is enlarged; it closes by itself once its entries fit again. Its entries behave as everywhere else: check, open, select and drag and drop within the cell and to other days.
 - In narrow cells (portrait) tiles show only check box and title.

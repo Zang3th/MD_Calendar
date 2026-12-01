@@ -7,7 +7,7 @@ window.MDCalendar = window.MDCalendar || /** @type {MDCalendarNamespace} */ ({})
   const board = /** @type {HTMLElement} */ (document.getElementById("month"));
   // Heights from styles.css (.month): cell header, bar lane, entry tile, gap, cell bottom padding. “+N” sits at the end
   // of the last entry row and needs no height of its own.
-  const sizes = { head: 32, lane: 22, entry: 22, gap: 4, padding: 6 };
+  const sizes = { head: 36, lane: 22, entry: 22, gap: 4, padding: 6 };
   /** @type {{calendar: MDCCalendar, today: string} | null} */
   let shown = null;
   let cellHeight = 0;
@@ -110,9 +110,9 @@ window.MDCalendar = window.MDCalendar || /** @type {MDCalendarNamespace} */ ({})
    */
   function cellMarkup(key, month, lanes, column) {
     const other = key.slice(0, 7) !== month;
-    const number = key.endsWith("-01") ? app.calendar.formatDay(key, "D MMM") : app.calendar.formatDay(key, "D");
+    const name = key.endsWith("-01") ?`<span class="mcell__mon">${app.calendar.formatDay(key, "MMM")}</span>` : "";
     return `<div class="mcell${other ? " is-other" : ""}" data-day="${key}" style="--lanes:${lanes}; grid-column:${column} / span 1" aria-label="${app.calendar.formatDay(key, "dddd, D MMMM YYYY")}">` +
-      `<div class="mcell__head"><span class="mcell__num">${number}</span><span class="mcell__badges"></span></div><div class="mcell__spacer"></div>` +
+      `<div class="mcell__head"><span class="mcell__num">${app.calendar.formatDay(key, "D")}</span>${name}<span class="mcell__badges"></span></div><div class="mcell__spacer"></div>` +
       `<div class="mcell__list day__list" data-day="${key}"></div>` +
       `<button class="more" type="button" data-more="${key}" hidden></button></div>`;
   }

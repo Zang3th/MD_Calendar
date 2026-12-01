@@ -423,7 +423,6 @@ Ab hier ersetzt MD_Calendar den Google-Kalender als Daily-Driver.
 
 - [x] ~Docs + README aktualisieren~
 
-#Pinned
 ## Synchronisierung
 
 #Version
@@ -452,19 +451,22 @@ Ab hier ersetzt MD_Calendar den Google-Kalender als Daily-Driver.
 
 - [x] ~Docs + README aktualisieren~
 
+#Pinned
 ## Feintuning
 
 #Version
 - 0.9.1
 
 #Date
-- TBD
+- 01.12.2026 - TBD
 
 ### Statistiken und Analyse
 
 - [ ] Feature ausarbeiten
 
 ### Bugs und Verbesserungen
+
+- [x] ~Monatsansicht: Highlighting vom aktuellen Tag verbessern~
 
 ### Release
 
