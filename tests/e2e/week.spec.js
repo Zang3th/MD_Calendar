@@ -284,3 +284,25 @@ test("in a narrow day a time range that does not fit shows its start only, clear
   const [shown, icon] = await Promise.all([time.locator("span").first().boundingBox(), page.locator(`${thursday} .ev__repeat`).boundingBox()]);
   expect(/** @type {{x: number, width: number}} */ (shown).x + /** @type {{x: number, width: number}} */ (shown).width).toBeLessThanOrEqual(/** @type {{x: number}} */ (icon).x);
 });
+
+test("an entry with a note shows the note icon where the repeat icon stands, left of it when it has both", async ({ page, calendar }) => {
+  await calendar.openApp({
+    "Calendar.md": "# Calendar\n\n## November 2026\n\n### 12.11.2026\n- [ ] Noted\n  Bring the slides\n- [ ] Plain\n\n" +
+      "## Recurring\n\n### Gym\n#Start\n- 12.11.2026\n#Repeat\n- FREQ=WEEKLY;BYDAY=TH\n#Note\nTowel\n\n" +
+      "### Walk\n#Start\n- 12.11.2026\n#Repeat\n- FREQ=WEEKLY;BYDAY=TH\n"
+  });
+  const tile = (/** @type {string} */ title) => page.locator(`${thursday} .ev`, { hasText: title });
+  const box = async (/** @type {import("@playwright/test").Locator} */ locator) => /** @type {{x: number, y: number, width: number, height: number}} */ (await locator.boundingBox());
+  await expect(tile("Plain").locator(".ev__mark")).toHaveCount(0);
+  await expect(tile("Noted").locator(".ev__open")).toHaveAccessibleName(/with notes/);
+  // Alone, the note icon takes the place of the repeat icon: at the right end, centered on the tile.
+  const [noted, alone, repeat, walk] = await Promise.all([box(tile("Noted")), box(tile("Noted").locator(".ev__noted")), box(tile("Walk").locator(".ev__repeat")), box(tile("Walk"))]);
+  expect(Math.round(noted.x + noted.width - alone.x - alone.width)).toBe(Math.round(walk.x + walk.width - repeat.x - repeat.width));
+  expect(Math.round(alone.y + alone.height / 2)).toBe(Math.round(noted.y + noted.height / 2));
+  // With both, the repeat icon keeps its place and the note icon stands left of it.
+  const [gymRepeat, gymNote] = await Promise.all([box(tile("Gym").locator(".ev__repeat")), box(tile("Gym").locator(".ev__noted"))]);
+  expect(Math.round(gymRepeat.x)).toBe(Math.round(repeat.x));
+  expect(gymNote.x + gymNote.width).toBeLessThan(gymRepeat.x);
+  await page.keyboard.press("m");
+  await expect(page.locator('.mcell[data-day="2026-11-12"] .ev__noted')).toHaveCount(2);
+});

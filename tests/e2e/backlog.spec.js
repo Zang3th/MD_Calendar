@@ -5,31 +5,36 @@ const thursday = '.day[data-day="2026-11-12"]';
 test("entries move between the backlog and the days, and saving writes both files", async ({ page, calendar }) => {
   await calendar.openApp({
     "Calendar.md": "# Calendar\n\n## November 2026\n\n### 12.11.2026\n- [ ] Day entry\n",
-    "Backlog.md": "# Backlog\n\n## Home\n- [ ] Someday task #Home\n\n## Later\n"
+    "Backlog.md": "# Backlog\n\n## Home\n- [ ] Someday task #Home\n\n## Later\n- [ ] Other #Later\n"
   });
   await page.keyboard.press("b");
-  const home = page.locator('.bl__list[data-group="0"]');
-  await calendar.drag(home.locator(".ev"), page.locator(`${thursday} .ev`));
+  const heads = page.locator(".bl__head .bl__name");
+  await calendar.drag(page.locator('.bl__list[data-group="0"] .ev'), page.locator(`${thursday} .ev`));
   await expect(page.locator(`${thursday} .ev__title`)).toHaveText(["Someday task", "Day entry"]);
-  await expect(home.locator(".ev")).toHaveCount(0);
+  // The group lost its last entry and is gone (docs/Domain.md#backlog).
+  await expect(heads).toHaveText(["Later"]);
 
-  // The drag steps like a real pointer, so that the empty target list receives several dragover events.
-  await calendar.drag(page.locator(`${thursday} .ev`, { hasText: "Day entry" }), page.locator('.bl__list[data-group="1"]'));
-  await expect(page.locator('.bl__list[data-group="1"] .ev__title')).toHaveText(["Day entry"]);
-  await expect(page.locator(".bl__count").nth(1)).toHaveText("1");
+  const later = page.locator('.bl__list[data-group="0"]');
+  await calendar.drag(page.locator(`${thursday} .ev`, { hasText: "Day entry" }), later.locator(".ev"));
+  await expect(later.locator(".ev__title")).toHaveText(["Day entry", "Other"]);
+  await expect(page.locator(".bl__count")).toHaveText(["2"]);
   // A backlog entry has no check box, and Space leaves it open (docs/Domain.md#backlog).
-  await expect(page.locator('.bl__list[data-group="1"] .ev__check')).toHaveCount(0);
-  await page.locator('.bl__list[data-group="1"] .ev').hover();
+  await expect(later.locator(".ev__check")).toHaveCount(0);
+  await later.locator(".ev", { hasText: "Day entry" }).hover();
   await page.keyboard.press("Space");
 
   await page.keyboard.press("Control+s");
   await expect(page.locator("#save")).not.toHaveClass(/is-dirty/);
   expect(await calendar.readFile("Calendar.md")).toBe("# Calendar\n\n## November 2026\n\n### 12.11.2026\n- [ ] Someday task #Home\n");
   // Dropped into a group, the untagged entry takes the group's tag (docs/Domain.md#backlog).
-  expect(await calendar.readFile("Backlog.md")).toBe("# Backlog\n\n## Home\n\n## Later\n- [ ] Day entry #Later\n");
+  expect(await calendar.readFile("Backlog.md")).toBe("# Backlog\n\n## Later\n- [ ] Day entry #Later\n- [ ] Other #Later\n");
 
   await page.keyboard.press("Control+z");
   await expect(page.locator(`${thursday} .ev__title`)).toHaveText(["Someday task", "Day entry"]);
+  // Undo brings the group back in its place.
+  await page.keyboard.press("Control+z");
+  await expect(heads).toHaveText(["Home", "Later"]);
+  await expect(page.locator(`${thursday} .ev__title`)).toHaveText(["Day entry"]);
 });
 
 test("holidays show in the day header and tags take their color from Config.md", async ({ page, calendar }) => {
@@ -107,7 +112,8 @@ test("backlog groups are reordered by dragging their head, saved in that order a
   await expect(heads).toHaveText(["Home", "Later"]);
   // The rebuilt lists keep their drag and drop.
   await calendar.drag(page.locator(".bl__list .ev", { hasText: "A" }), page.locator(".bl__list .ev", { hasText: "B" }), 0.8);
-  await expect(page.locator('.bl__list[data-group="1"] .ev__title')).toHaveText(["B", "A"]);
+  await expect(page.locator('.bl__list[data-group="0"] .ev__title')).toHaveText(["B", "A"]);
+  await expect(heads).toHaveText(["Later"]);
 });
 
 test("a tagged entry goes to its tag's group, keys paste at the pointer and a click on free space adds an entry to the group there", async ({ page, calendar }) => {
@@ -250,4 +256,41 @@ test("dragging a multi-day bar moves the entry; dragging its end changes the end
   await page.keyboard.press("Control+s");
   await expect(page.locator("#save")).not.toHaveClass(/is-dirty/);
   expect(await calendar.readFile("Calendar.md")).toBe("# Calendar\n\n## Multi-day\n\n### Trip\n#Start\n- 12.11.2026\n#End\n- 15.11.2026\n");
+});
+
+test("a birthday badge that turns compact when the backlog opens stays at the right edge of the day header", async ({ page, calendar }) => {
+  await calendar.openApp({
+    "Calendar.md": "# Calendar\n",
+    "Contacts.md": "# Contacts\n\n## Contacts\n\n### Clara\n#FirstName\n- Clara\n#Birthday\n- 13.11.1994\n"
+  });
+  // Badges are fitted in the frame after a resize.
+  const settled = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const day = page.locator('.day[data-day="2026-11-13"]');
+  const badge = day.locator(".day__badges .badge");
+  /** The gap between the badge and the right edge of the header, read at once: fitting rewrites the badge. */
+  const gap = () => day.locator(".day__head").evaluate(head => {
+    const box = /** @type {Element} */ (head.querySelector(".badge")).getBoundingClientRect();
+    return Math.round(head.getBoundingClientRect().right - box.right);
+  });
+  await settled();
+  await expect(badge).not.toHaveClass(/badge--compact/);
+  const written = await gap();
+  await page.keyboard.press("b");
+  await expect(badge).toHaveClass(/badge--compact/);
+  // The main panel narrows with a transition; the badge ends up where the written-out one stood.
+  await expect.poll(gap).toBe(written);
+});
+
+test("a change clears the selection, so that it never names another entry when a group before it disappears", async ({ page, calendar }) => {
+  await calendar.openApp({
+    "Calendar.md": "# Calendar\n\n## November 2026\n\n### 12.11.2026\n- [ ] Day entry\n",
+    "Backlog.md": "# Backlog\n\n## Home\n- [ ] H #Home\n\n## Work\n- [ ] W #Work\n\n## Later\n- [ ] L #Later\n\n## Misc\n- [ ] M #Misc\n"
+  });
+  await page.keyboard.press("b");
+  await page.locator(".bl__list .ev", { hasText: "L" }).locator(".ev__title").click({ modifiers: ["Control"] });
+  await expect(page.locator(".ev.is-selected")).toHaveText(["L"]);
+  // Home loses its only entry and disappears; Later and Misc move up one group.
+  await calendar.drag(page.locator(".bl__list .ev", { hasText: "H" }), page.locator(`${thursday} .ev`));
+  await expect(page.locator(".bl__head .bl__name")).toHaveText(["Work", "Later", "Misc"]);
+  await expect(page.locator(".ev.is-selected")).toHaveCount(0);
 });

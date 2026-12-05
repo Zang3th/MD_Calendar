@@ -467,6 +467,10 @@ Ab hier ersetzt MD_Calendar den Google-Kalender als Daily-Driver.
 ### Bugs und Verbesserungen
 
 - [x] ~Monatsansicht: Highlighting vom aktuellen Tag verbessern~
+- [x] ~Länge der Feiertagsübersicht anpassen~
+- [x] ~Leere Tags aus dem Backlog entfernen~
+- [x] ~Icons nach Backlog-Collapse fixen~
+- [x] ~Lösung im UI finden, wenn Termine Notizen haben~
 
 ### Release
 

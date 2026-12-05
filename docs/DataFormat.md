@@ -144,7 +144,7 @@ The conventions follow MD_Manager: headings structure the file, `#Key` lines sta
 
 - Entry lines are those of `Calendar.md`, including the [sync ID](#sync-ids), except that the backlog has no times: a time at the start of the line is part of the title and is written back as it stands.
 - Entries directly below `# Backlog`, before the first `##` heading, are ungrouped. Without ungrouped entries the file has no such lines.
-- Each `##` heading is a group in display order; its name is a tag (see [Domain](Domain.md#backlog)). Empty groups are kept. A `## Inbox` group from earlier versions is read as ungrouped entries; its unknown lines move after the file heading.
+- Each `##` heading is a group in display order; its name is a tag (see [Domain](Domain.md#backlog)). A group without entries is dropped when the file is read and is not written; only one that keeps unknown lines stays. A `## Inbox` group from earlier versions is read as ungrouped entries; its unknown lines move after the file heading.
 - Entries use the same syntax as day entries. Unknown lines are reported and kept after the element they followed, as in the calendar file.
 
 ### Contacts

@@ -948,8 +948,13 @@ window.MDCalendar = window.MDCalendar || /** @type {MDCalendarNamespace} */ ({})
       updateHeader();
     }
 
-    /** Executes an action as one undo step and updates what it changed. @param {MDCUndoAction | null} action */
-    function execute(action) {
+    /**
+     * Executes an action as one undo step and updates what it changed. The selection names entries by their place, so
+     * that any change but checking off clears it (docs/ui/Interaction.md#selection-copy-and-paste): a place it names can
+     * hold another entry afterwards, also in a backlog group that moved up when the one before it disappeared.
+     * @param {MDCUndoAction | null} action @param {boolean} [keepSelection] the action moves no entry
+     */
+    function execute(action, keepSelection = false) {
       if (!action || !calendar) return false;
       const before = { view, anchor, contact: selectedContact };
       let after = before;
@@ -967,6 +972,7 @@ window.MDCalendar = window.MDCalendar || /** @type {MDCalendarNamespace} */ ({})
         undo() { dataVersion += 1; action.undo(); },
         beforeViewState: action.contacts ? { ...before, view: "contacts" } : before, afterViewState: after
       });
+      if (!keepSelection) app.interactions.clearSelection();
       if (action.target) firstFile = /** @type {MDCFileName} */ (action.target);
       if (action.contacts && view !== "contacts") {
         view = "contacts";
@@ -1375,8 +1381,7 @@ window.MDCalendar = window.MDCalendar || /** @type {MDCalendarNamespace} */ ({})
         ...app.calendar.changeOccurrences(calendar, occurrencesOf(picks), done ? "done" : "open")
       ];
       if (!actions.length) return;
-      execute(actions.length === 1 ? actions[0] : app.calendar.combine(`${picks.length} entries`, actions));
-      app.interactions.refreshSelection();
+      execute(actions.length === 1 ? actions[0] : app.calendar.combine(`${picks.length} entries`, actions), true);
       if (done) void app.sounds.play();
     }
 
@@ -1677,13 +1682,13 @@ window.MDCalendar = window.MDCalendar || /** @type {MDCalendarNamespace} */ ({})
       openMultiDay,
       toggleOccurrence(index, key) {
         if (!calendar) return;
-        execute(app.calendar.toggleOccurrence(calendar, index, key));
+        execute(app.calendar.toggleOccurrence(calendar, index, key), true);
         const series = calendar.series[index];
         if (series && !("raw" in series) && series.done.includes(key)) void app.sounds.play();
       },
       toggle(ref) {
         if (!calendar || !backlog) return;
-        execute(app.backlog.toggle(calendar, backlog, ref));
+        execute(app.backlog.toggle(calendar, backlog, ref), true);
         if (app.backlog.entryAt(calendar, backlog, ref).done) void app.sounds.play();
       },
       move(from, to, placed) {

@@ -130,6 +130,32 @@ test("backlog groups are reordered as one undoable action", () => {
   assert.throws(() => app.backlog.moveGroup(state.backlog, 0, 2));
 });
 
+test("a group that loses its last entry disappears, however the entry leaves; undo brings it back in its place", () => {
+  const home = { key: "", group: 0, index: 0 };
+  /** @type {Array<[string, (state: any) => any, string[][]]>} */
+  const cases = [
+    ["deleted", ({ calendar, backlog }) => app.backlog.remove(calendar, backlog, home), [["Later A", "Later B"]]],
+    ["scheduled", ({ calendar, backlog }) => app.backlog.move(calendar, backlog, home, { key: "2026-11-12", index: 0 }), [["Later A", "Later B"]]],
+    ["edited onto a day", ({ calendar, backlog }) => app.backlog.update(calendar, backlog, home, { key: "2026-11-13" }, {}), [["Later A", "Later B"]]],
+    ["given another tag", ({ calendar, backlog }) => app.backlog.update(calendar, backlog, home, { key: "", group: 0 }, { tag: "Later" }), [["Later A", "Later B", "Home A"]]],
+    ["moved to another group", ({ calendar, backlog }) => app.backlog.move(calendar, backlog, home, { key: "", group: 1, index: 0 }), [["Home A", "Later A", "Later B"]]],
+    ["deleted with others", ({ calendar, backlog }) => app.backlog.removeEntries(calendar, backlog, [home, { key: "", group: 1, index: 0 }], "2 entries"), [["Later B"]]],
+    ["moved to a day with others", ({ calendar, backlog }) => app.backlog.moveEntries(calendar, backlog, [home, { key: "", group: 1, index: 1 }], { key: "2026-11-12", index: 0 }), [["Later A"]]]
+  ];
+  for (const [how, make, groups] of cases) {
+    const state = fixture();
+    const names = () => state.backlog.groups.map((/** @type {any} */ group) => group.name).join(",");
+    assert.deepEqual(roundTrip(state, make(state)).groups, groups, how);
+    assert.equal(names(), "Later", how);
+  }
+  // Undo puts the group back at its position, before the groups that followed it.
+  const state = fixture();
+  const action = app.backlog.remove(state.calendar, state.backlog, home);
+  action.redo();
+  action.undo();
+  assert.deepEqual(state.backlog.groups.map((/** @type {any} */ group) => [group.name, group.entries.length]), [["Home", 1], ["Later", 2]]);
+});
+
 test("backlog entries are created, edited, checked off, scheduled and deleted", () => {
   const state = fixture();
   const { calendar, backlog } = state;

@@ -176,8 +176,6 @@ html[data-build="missing"] .build-missing { display: block; max-width: 40rem; ma
 .seg--tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 8px; }
 .seg--tabs button { height: 30px; padding: 0 6px; font-size: 12.5px; white-space: nowrap; }
 .seg--tabs button[aria-selected="true"] { color: var(--text); }
-#holidaysPanel { width: 400px; }
-.hp__content--tabs { height: 372px; }
 .seg__thumb {
   position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 3); border-radius: 10px;
   background: linear-gradient(135deg, color-mix(in srgb, var(--accent) var(--glow), transparent), color-mix(in srgb, var(--accent-2) var(--active), transparent));
@@ -316,8 +314,12 @@ body.backlog-open .main { margin-right: 354px; }
 .bl__group--ungrouped .bl__list:empty { position: absolute; top: 12px; left: 14px; right: 14px; height: 32px; min-height: 0; padding: 0; border: 0; }
 body.is-sorting .backlog__title { outline: 1px dashed var(--edge); outline-offset: 4px; border-radius: 9px; }
 
+/* ---------- Popovers ---------- */
+/* The base of every floating panel below the header: the holiday overview uses it as it is; menus fit their items, help
+   needs two columns. As tall as its content, at most 520px; longer content scrolls. */
+.popover { position: fixed; z-index: 30; width: 400px; max-height: min(520px, calc(100vh - 120px)); display: flex; flex-direction: column; padding: 12px; border-radius: 20px; background: color-mix(in srgb, var(--panel) 88%, transparent); box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+
 /* ---------- Holiday overview ---------- */
-.popover { position: fixed; z-index: 30; width: 320px; max-height: min(520px, calc(100vh - 120px)); display: flex; flex-direction: column; padding: 12px; border-radius: 20px; background: color-mix(in srgb, var(--panel) 88%, transparent); box-shadow: 0 20px 60px rgba(0,0,0,.5); }
 .hp__head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 6px; }
 .hp__year { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .hp__content { --pad: 12px; overflow: auto; margin-right: -12px; padding-right: 12px; }
@@ -393,8 +395,8 @@ body.is-sorting .backlog__title { outline: 1px dashed var(--edge); outline-offse
 .day__head { height: var(--hdr); flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; column-gap: 10px; row-gap: 4px; padding: 0 14px 0 16px; }
 .day__dow { grid-column: 1; grid-row: 1; }
 .day__num { grid-column: 1; grid-row: 2; }
-/* Badges start at the top right of the card: occasions first, holidays below them. */
-.day__badges:has(.badge--compact) { flex-direction: row; }
+/* Badges start at the top right of the card: occasions first, holidays below them; compact ones in one row, also right. */
+.day__badges:has(.badge--compact) { flex-direction: row; justify-content: flex-end; }
 .day__badges { grid-column: 2; grid-row: 1 / 3; align-self: start; display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-start; gap: 4px; min-width: 0; }
 .badge { display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%; min-height: 20px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
 .badge__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -462,9 +464,10 @@ body.is-sorting .backlog__title { outline: 1px dashed var(--edge); outline-offse
 .drag-preview > * { overflow: visible !important; }
 .drag-preview::before, .drag-preview::after { display: none !important; }
 .ev--drag { transform: none; }
-.ev__repeat { flex: none; align-self: center; color: var(--muted); }
-.ev__repeat .ui-icon { width: 16px; height: 16px; }
-.mcell .ev__repeat .ui-icon { width: 12px; height: 12px; }
+/* Note and repeat icons at the right end of a tile, the note left of the repeat icon. */
+.ev__mark { flex: none; align-self: center; color: var(--muted); }
+.ev__mark .ui-icon { width: 16px; height: 16px; }
+.mcell .ev__mark .ui-icon { width: 12px; height: 12px; }
 
 /* Multi-day bars (week and month). The inset matches the entries: day padding 5px + list padding 10px in the week,
    cell margin 4px + border 1px + padding 6px in the month. */
@@ -534,7 +537,7 @@ body.is-sorting .backlog__title { outline: 1px dashed var(--edge); outline-offse
 .mcell .ev__time { width: auto; order: 0; max-height: none; }
 .mcell { container-type: inline-size; }
 /* Narrow cells (portrait) keep the title readable. */
-@container (max-width: 150px) { .mcell .ev__time, .mcell .ev__repeat { display: none; } }
+@container (max-width: 150px) { .mcell .ev__time, .mcell .ev__mark { display: none; } }
 .mcell.is-past .ev:not(.is-overdue) { opacity: var(--o-past); }
 .mcell.is-past .ev:not(.is-overdue):hover { opacity: var(--o-hover); }
 .more { flex: none; align-self: flex-start; height: 20px; margin-top: 4px; font-size: 11px; font-weight: 700; padding: 0 8px; border-radius: 999px; background: color-mix(in srgb, var(--accent) var(--active), transparent); color: color-mix(in srgb, var(--accent) var(--light), #fff); }
@@ -571,6 +574,7 @@ body.is-sorting .backlog__title { outline: 1px dashed var(--edge); outline-offse
   .bl__group--ungrouped:has(> .bl__list:empty) { min-width: 0; flex: 0 0 0; margin: 0 -16px 0 0; }
   .bl__list { overflow: auto; }
   .day__badges { grid-column: 1; grid-row: auto; align-items: flex-start; margin-top: 8px; }
+  .day__badges:has(.badge--compact) { justify-content: flex-start; }
   .day__head .badge { white-space: normal; border-radius: 10px; padding: 4px 8px; line-height: 1.3; }
   .hdr { gap: 8px; }
   .hdr__right { gap: 8px; }
@@ -934,7 +938,7 @@ button.badge:hover { box-shadow: inset 0 0 0 100px var(--glass-2); }
 .focus__list .ev { align-items: flex-start; padding: 10px 14px; }
 .focus__list .ev__check { font-size: 14px; margin-top: calc((1lh - 18px) / 2); }
 .focus__list .ev__title { white-space: normal; overflow: visible; overflow-wrap: anywhere; font-size: 14px; }
-.focus__list .ev__repeat { align-self: center; }
+.focus__list .ev__mark { align-self: center; }
 .focus__empty { margin: auto; color: var(--faint); }
 /* Location and note lines of an entry (shown only here). */
 .ev__details { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; font-size: 12.5px; line-height: 1.45; font-weight: 500; color: var(--muted); }

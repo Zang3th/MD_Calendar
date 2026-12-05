@@ -66,7 +66,8 @@ test("several selected entries move together into one place as one action", () =
   assert.equal(action.target, "Calendar.md");
   action.redo();
   const titles = (/** @type {string} */ key) => plain(app.calendar.entries(calendar, key)).map((/** @type {any} */ entry) => entry.title);
-  assert.deepEqual([titles("2026-11-12"), titles("2026-11-13"), backlog.groups[0].entries.length], [["B"], ["A", "C", "E", "D"], 0]);
+  // The group lost its last entry and is gone; undo brings it back.
+  assert.deepEqual([titles("2026-11-12"), titles("2026-11-13"), backlog.groups.length], [["B"], ["A", "C", "E", "D"], 0]);
   action.undo();
-  assert.deepEqual([titles("2026-11-12"), titles("2026-11-13"), backlog.groups[0].entries.length], [["A", "B", "C"], ["D"], 1]);
+  assert.deepEqual([titles("2026-11-12"), titles("2026-11-13"), plain(backlog.groups.map((/** @type {any} */ group) => [group.name, group.entries.length]))], [["A", "B", "C"], ["D"], [["Home", 1]]]);
 });

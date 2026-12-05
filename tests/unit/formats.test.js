@@ -27,7 +27,7 @@ test("the backlog golden file round-trips and keeps groups in order", () => {
   assert.equal(app.backlogFormat.serialize(backlog), golden("Backlog.md"));
   assert.deepEqual(plain(backlog.groups.map((/** @type {any} */ group) => [group.name, group.entries.map((/** @type {any} */ entry) => entry.title)])), [
     ["Car", ["Change the tires"]],
-    ["Work", []]
+    ["Work", ["Write the report"]]
   ]);
   assert.deepEqual(plain(backlog.ungrouped.map((/** @type {any} */ entry) => entry.title)), ["Cancel the phone contract", "Sort the photos"]);
   assert.deepEqual(plain(backlog.groups[0].entries[0]), {
@@ -41,6 +41,13 @@ test("a former Inbox group is read as ungrouped entries, and unknown lines stay"
   assert.equal(app.backlogFormat.serialize(backlog), "# Backlog\nkept\n\n- [ ] Loose\n- [ ] Captured\n\n## Work\n- [ ] A #Work\nloose\n");
   // A file without groups needs none.
   assert.equal(app.backlogFormat.serialize(app.backlogFormat.parse("# Backlog\n").backlog), "# Backlog\n");
+});
+
+test("a backlog group without entries is dropped unless it keeps unknown lines", () => {
+  const { backlog, warnings } = app.backlogFormat.parse("# Backlog\n\n## Empty\n\n## Home\n- [ ] A #Home\n\n## Notes\nloose\n");
+  assert.deepEqual(plain(backlog.groups.map((/** @type {any} */ group) => group.name)), ["Home", "Notes"]);
+  assert.deepEqual(plain(warnings).map((/** @type {any} */ warning) => warning.lineNumber), [9]);
+  assert.equal(app.backlogFormat.serialize(backlog), "# Backlog\n\n## Home\n- [ ] A #Home\n\n## Notes\nloose\n");
 });
 
 test("entries before the first backlog group are ungrouped and are written back there", () => {

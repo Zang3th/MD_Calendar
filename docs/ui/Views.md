@@ -13,7 +13,7 @@ Rotating the screen switches to the default view of the new orientation. The bac
 
 ## Entry tile
 
-- Check box (none in the backlog, see [Domain](../Domain.md#backlog)), optional time, tag icon, title. A recurring entry shows a repeat icon (16px, 12px in the month view) at the right end, vertically centered on the whole tile.
+- Check box (none in the backlog, see [Domain](../Domain.md#backlog)), optional time, tag icon, title. A recurring entry shows a repeat icon (16px, 12px in the month view) at the right end, vertically centered on the whole tile. An entry with a note shows the note icon in the same size at the same place; with both, the note icon stands left of the repeat icon. Narrow month cells hide both. In focus mode, where the note is written out below the title, the note icon is left out.
 - The tile is tinted with its tag color and shows the tag icon; without a tag it uses the neutral item surface and has no icon.
 - Time: in the week view (landscape) on its own small line above the title in the tag color; elsewhere inline before the title. A time range that does not fit its line shows its start time only, so that it never runs under the repeat icon.
 - Done: `--o-past` opacity (55 %), title struck through, check box filled.
@@ -33,13 +33,13 @@ Rotating the screen switches to the default view of the new orientation. The bac
 
 ## Holiday overview
 
-An icon button in the right zone of the header toggles a small floating glass panel below the button. It shows the lists of one year; arrows switch the year. Below the year, a segmented control with a sliding indicator (as the view switcher) switches between three tabs by mouse; only the list of the selected tab is shown, so the panel does not scroll:
+An icon button in the right zone of the header toggles a small floating glass panel below the button. It shows the lists of one year; arrows switch the year. Below the year, a segmented control with a sliding indicator (as the view switcher) switches between three tabs by mouse; only the list of the selected tab is shown:
 
 1. “Vacation”: own vacations and days off, that is entries and multi-day entries with the tag “Vacation” or “DayOff”, in one list by date; date or date range and title, without an icon; a single day shows its weekday behind the date, aligned with the start of the second date of a range. The color of the date tells them apart at a glance: a vacation shows its date in the lightened color of the tag “Vacation” from `Config.md` (without the tag: `--accent-2`); a day off in the lightened `--dayoff`. Consecutive days with the same title form one range. A vacation that lies within another one (a trip during a vacation) follows it, indented by 16px per level with a 2px guide line in the vacation color at `--ring` that joins it to the vacation above; vacations that only overlap or cover the same days stay side by side. Without vacations: “No vacation in <year>.”
 2. “Holidays”: date, weekday and name of each public holiday.
 3. “School vacations”: date range and name of each school vacation of North Rhine-Westphalia; a one-day vacation shows one date with its weekday behind it, aligned like in “Vacation”.
 
-“Vacation” is selected at first; the selected tab stays when the year changes and when the panel opens again. The list area has a fixed height, so the panel keeps its size when the tab changes.
+“Vacation” is selected at first; the selected tab stays when the year changes and when the panel opens again. The panel is as tall as the list of the selected tab, at most 520px (less in a low window); a longer list scrolls.
 
 All dates in the overview are written as `DD.MM.YY`.
 

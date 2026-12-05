@@ -64,7 +64,7 @@ A click on free space clears the selection; when a selection existed, a menu or 
 
 Rules in [Domain](../Domain.md#selection-copy-and-paste).
 
-- Selected entries get an accent edge (`--strong`) and an accent tint (`--active`) over their own surface, both inside the tile, so that neighbouring selected tiles stay apart. The selection survives re-rendering and is cleared by undo, redo, deleting it and dragging it.
+- Selected entries get an accent edge (`--strong`) and an accent tint (`--active`) over their own surface, both inside the tile, so that neighbouring selected tiles stay apart. The selection survives re-rendering and checking entries off; every other change, undo and redo clear it, since a change can move the entries it holds.
 - Dragging a selected entry moves the whole selection: the entries keep their order and land together at the drop position. Occurrences in the selection stay where they are.
 - While a selection is dragged, the drag image shows all moving entries stacked in their order and in the look of the view, at most five, the rest as “+N” (also entries hidden behind “+N” in the month). Their tiles in place fade like the placeholder until the drop.
 - Copying and cutting confirm with a notification; cutting and pasting are each one undoable action.

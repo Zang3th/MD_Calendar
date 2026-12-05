@@ -57,6 +57,8 @@ window.MDCalendar = window.MDCalendar || /** @type {MDCalendarNamespace} */ ({})
     const options = { ...app.calendar.pinOptions(from, to), placed, slotted };
     /** @type {Array<{key: string, pins: readonly MDCPin[]}>} */
     let saved = [];
+    /** @type {DroppedGroups} */
+    let dropped = [];
     return {
       label,
       days,
@@ -64,8 +66,12 @@ window.MDCalendar = window.MDCalendar || /** @type {MDCalendarNamespace} */ ({})
       // Saving writes the target of a move between the files first (docs/DataFormat.md#rules-for-the-calendar-file).
       target: crossing && to ? (isBacklog(to.ref) ? backlogFile : calendarFile) : undefined,
       size: (from ? sizeOf(from.entry) : 0) + (to ? sizeOf(to.entry) : 0),
-      redo() { saved = app.calendar.keepPins(calendar, days, () => apply(from, to), options); },
+      redo() {
+        saved = app.calendar.keepPins(calendar, days, () => apply(from, to), options);
+        dropped = dropEmptyGroups(backlog);
+      },
       undo() {
+        restoreGroups(backlog, dropped);
         apply(to, from);
         app.calendar.restorePins(calendar, saved);
       }
@@ -73,6 +79,24 @@ window.MDCalendar = window.MDCalendar || /** @type {MDCalendarNamespace} */ ({})
   }
 
   // ---------- Groups are tags (docs/Domain.md#backlog) ----------
+
+  /** @typedef {Array<{index: number, group: MDCBacklogGroup}>} DroppedGroups */
+
+  /**
+   * Removes the groups without entries: a group lasts only while an entry has its tag, unless it keeps unknown lines of
+   * the file (docs/Domain.md#backlog). Returns them with their positions, so that undo can put them back.
+   * @param {MDCBacklog} backlog @returns {DroppedGroups}
+   */
+  function dropEmptyGroups(backlog) {
+    const dropped = backlog.groups.map((group, index) => ({ index, group })).filter(({ group }) => !group.entries.length && !group.extra.length);
+    for (const { index } of [...dropped].reverse()) backlog.groups.splice(index, 1);
+    return dropped;
+  }
+
+  /** @param {MDCBacklog} backlog @param {DroppedGroups} dropped */
+  function restoreGroups(backlog, dropped) {
+    for (const { index, group } of dropped) backlog.groups.splice(index, 0, group);
+  }
 
   /** A copy of the backlog's lists and groups; entries are immutable and shared. @param {MDCBacklog} backlog */
   function copyBacklog(backlog) {
@@ -96,6 +120,7 @@ window.MDCalendar = window.MDCalendar || /** @type {MDCalendarNamespace} */ ({})
     const pins = days.map(key => app.calendar.pins(calendar, key));
     const before = { backlog: copyBacklog(backlog), days: days.map(key => [...app.calendar.dayList(calendar, key)]), pins };
     mutate();
+    dropEmptyGroups(backlog);
     const afterDays = days.map(key => [...app.calendar.dayList(calendar, key)]);
     // Entries only leave the days here; the pins keep their place among the others.
     const after = { backlog: copyBacklog(backlog), days: afterDays, pins: days.map((_, index) => app.calendar.repin(before.days[index], afterDays[index], pins[index])) };
@@ -300,14 +325,22 @@ window.MDCalendar = window.MDCalendar || /** @type {MDCalendarNamespace} */ ({})
       if (!isBacklog(ref)) app.calendar.restorePins(calendar, [{ key: ref.key, pins: placed[index] }]);
     });
     set(before, pinsBefore);
+    /** @type {DroppedGroups} */
+    let dropped = [];
     return {
       label,
       days: [...new Set(unique.filter(ref => !isBacklog(ref)).map(ref => ref.key))],
       backlog: unique.some(isBacklog),
       target,
       size: after.flat().reduce((total, entry) => total + sizeOf(entry), 0),
-      redo() { set(after, pinsAfter); },
-      undo() { set(before, pinsBefore); }
+      redo() {
+        set(after, pinsAfter);
+        dropped = dropEmptyGroups(backlog);
+      },
+      undo() {
+        restoreGroups(backlog, dropped);
+        set(before, pinsBefore);
+      }
     };
   }
 

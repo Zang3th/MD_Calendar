@@ -72,6 +72,8 @@ window.MDCalendar = window.MDCalendar || /** @type {MDCalendarNamespace} */ ({})
       backlog.ungrouped.push(...former.entries);
       backlog.head.push(...former.extra);
     }
+    // A group lasts only while it holds entries or unknown lines (docs/DataFormat.md#backlog).
+    backlog.groups.splice(0, Infinity, ...backlog.groups.filter(each => each.entries.length || each.extra.length));
     return { backlog, warnings };
   }
 

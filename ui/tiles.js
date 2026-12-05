@@ -53,7 +53,9 @@ window.MDCalendar = window.MDCalendar || /** @type {MDCalendarNamespace} */ ({})
     const classes = ["ev", series && "ev--series", done && "is-done", overdue && "is-overdue"].filter(Boolean).join(" ");
     const tagged = tint(item.tag);
     const time = item.start ? `${item.start}${item.end && !compact ? `–${item.end}` : ""}` : "";
-    const description = [item.title, time, item.tag, series ? "recurring" : "", done ? "done" : overdue ? "overdue" : ""].filter(Boolean).join(", ");
+    // With the details the note stands below the title; elsewhere an icon tells that there is one.
+    const noted = !details && (item.note || []).some(line => line.trim());
+    const description = [item.title, time, item.tag, series ? "recurring" : "", noted ? "with notes" : "", done ? "done" : overdue ? "overdue" : ""].filter(Boolean).join(", ");
     return `<div class="${classes}${tagged.className}"${tagged.style} ${attributes}>` +
       (undated ? "" : `<button class="ev__check" type="button" role="checkbox" aria-checked="${item.done}" aria-label="Done: ${escape(item.title)}">${icon(compact ? "check-small" : "check")}</button>`) +
       `<button class="ev__open" type="button" aria-label="${escape(description)}"><span class="ev__line">` +
@@ -62,8 +64,10 @@ window.MDCalendar = window.MDCalendar || /** @type {MDCalendarNamespace} */ ({})
       tagIcon(item.tag, "ev__tag") +
       `<span class="ev__title">${escape(item.title)}</span>` +
       `</span>${details ? detailLines(item) : ""}</button>` +
-      // Outside the text lines, so that it stays centered on the whole tile (docs/ui/Views.md#entry-tile).
-      (series ? `<span class="ev__repeat">${icon("repeat")}</span>` : "") +
+      // Outside the text lines, so that they stay centered on the whole tile; the note left of the repeat icon
+      // (docs/ui/Views.md#entry-tile).
+      (noted ? `<span class="ev__mark ev__noted">${icon("note")}</span>` : "") +
+      (series ? `<span class="ev__mark ev__repeat">${icon("repeat")}</span>` : "") +
       (overdue ? beam : "") +
       `</div>`;
   }
